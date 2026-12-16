@@ -63,7 +63,7 @@
   .brand h1 a { text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
   .logo { width: 22px; height: 22px; flex: none; }
   .lang { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-  .lang button { min-width: 34px; min-height: var(--hit); padding: 0 6px; font: 650 12px var(--sans); color: var(--mute);
+  .lang button { min-width: 34px; min-height: calc(var(--hit) - 6px); padding: 0 6px; font: 650 12px var(--sans); color: var(--mute);
     background: none; border: 0; border-radius: 4px; cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--news-bg); color: var(--news); }
   .sub { font: 400 13px/1.45 var(--sans); color: var(--mute); margin-bottom: 4px; }
@@ -97,7 +97,7 @@
   .days-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 0 10px; white-space: nowrap;
     text-decoration: none; font: 600 13px var(--sans); color: var(--ink); background: var(--surface);
     border: 1px solid var(--line); border-radius: 6px; }
-  .days-nav a[aria-current=location] { background: var(--news-bg); color: var(--news); border-color: var(--news); }
+  .days-nav a[aria-current=location] { background: var(--news-bg); color: var(--news); border-color: var(--news-bg); }
   .days-nav .long, .days-nav .cnt { display: none; }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--oth); }
   .dot.n { background: var(--news); } .dot.t { background: var(--tool); }
@@ -135,7 +135,7 @@
   .srcname { font: 650 13px/1.3 var(--sans); color: var(--sf); }
   .pub { font: 400 12px/1.3 var(--sans); color: var(--mute); }
   .news .h, .news .sum, .news .more { grid-column: 2; }
-  .news .h { font: 650 16px/1.35 var(--sans); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .news .h { font: 650 16px/1.35 var(--sans); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; max-width: 66ch; }
   .news a.h[href]:hover { color: var(--news); text-decoration: underline; text-decoration-thickness: 1px; }
   .arr { display: inline-block; width: .62em; height: .62em; vertical-align: .08em; color: var(--mute); }
   .sum { max-width: 66ch; }
@@ -216,7 +216,7 @@
     .days-nav a:hover { background: var(--surface); }
     .days-nav .short { display: none; }
     .days-nav .long, .days-nav .cnt { display: inline; }
-    .days-nav .cnt { font: 600 11px/1.3 var(--sans); display: inline-flex; gap: 8px; }
+    .days-nav .cnt { font: 600 12px/1.3 var(--sans); display: inline-flex; gap: 8px; }
     .days-nav .cnt .n { color: var(--news); } .days-nav .cnt .t { color: var(--tool); }
     .days-nav .dot { display: none; }
     main { margin-top: 0; }
