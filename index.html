@@ -85,10 +85,10 @@
   #kind .chip[class*=" p-"][aria-pressed=true] { background: var(--pb); color: var(--pf); border-color: var(--pf); }
   .pill { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font: 700 11px/1.4 var(--sans);
     background: var(--pb); color: var(--pf); vertical-align: 1px; }
-  .media { position: relative; width: 100%; aspect-ratio: 2 / 1; max-height: 260px; background: var(--canvas); border-bottom: 1px solid var(--line);
+  .media { position: relative; width: 100%; aspect-ratio: 2 / 1; max-height: min(480px, 70vh); background: var(--canvas); border-bottom: 1px solid var(--line);
     overflow: hidden; }
   .media a { display: block; width: 100%; height: 100%; }
-  .media img { display: block; width: 100%; height: 100%; object-fit: contain; }  /* whole image/demo, never cropped */
+  .media img { display: block; width: 100%; height: 100%; object-fit: contain; }  /* whole image; very tall ones are capped by max-height */
   .media.broken { background: repeating-linear-gradient(135deg, var(--canvas) 0 10px, var(--surface) 10px 20px); }
   .play { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
     min-height: var(--hit); padding: 0 12px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 6px; background: rgba(15, 18, 30, .82); color: #fff;
@@ -431,6 +431,9 @@
     var link = safeLink(el("a", { tabindex: "-1", "aria-hidden": "true" }, [img]), p.url, URL_RE.test(p.url));
     var box = el("div", { "class": "media" }, [link]);
     img.addEventListener("error", function () { box.classList.add("broken"); img.remove(); });
+    img.addEventListener("load", function () {  // box follows the image's own shape (2:1 is only the placeholder)
+      if (img.naturalWidth && img.naturalHeight) box.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    });
     if (im.demo && imgOk(im.demo, p.repo)) {
       var b = el("button", { "class": "play", type: "button" }, [svg("", "0 0 12 12", "M3 2l7 4-7 4z", "1.5"), t("demo")]);
       b.addEventListener("click", function () {
