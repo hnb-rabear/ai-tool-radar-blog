@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Tool Radar</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafaf9; --card: #fff; --ink: #0d0d0d; --body: #353535; --mute: #5c5c5c;
+    --line: rgba(0,0,0,.09); --line2: rgba(0,0,0,.05); --acc: #0a7a52;
+    --go-bg: #d4fae8; --go: #05603f; --mid-bg: #fdefd3; --mid: #8a5300; --no-bg: #f0f0ef; --no: #4a4a4a;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.035);
+    --sans: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0d0d; --card: #151515; --ink: #ededed; --body: #cfcfcf; --mute: #9a9a9a;
+      --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.06); --acc: #18e299;
+      --go-bg: rgba(24,226,153,.14); --go: #4eeab0; --mid-bg: rgba(251,191,36,.14); --mid: #f5c04a;
+      --no-bg: rgba(255,255,255,.08); --no: #c4c4c4; --shadow: 0 1px 2px rgba(0,0,0,.5);
+    }
+    main article.card { border-color: rgba(255,255,255,.14); }
+    .card-foot button.install { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.35); }
+    .card-foot button.install:hover { border-color: var(--acc); color: var(--acc); filter: none; }
+    .pill.mid { box-shadow: inset 0 0 0 1px rgba(245,192,74,.35); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 var(--sans);
+         -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  a:hover { color: var(--acc); text-decoration-color: currentColor; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--acc); outline-offset: 2px; }
+  p { max-width: 68ch; text-wrap: pretty; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .lang { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .lang button { min-height: 36px; min-width: 44px; padding: 4px 12px; font: 600 13px var(--sans); color: var(--mute);
+    background: none; border: 0; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  header h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }
+  header h1 a { text-decoration: none; }
+  .sub { margin: 4px 0 20px; color: var(--mute); font-size: 15px; text-wrap: balance; }
+  .controls { display: grid; gap: 10px; }
+  input[type=search] { width: 100%; min-height: 44px; padding: 10px 14px; font: inherit; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  input[type=search]::placeholder { color: var(--mute); }
+  .filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+  .chip { min-height: 36px; padding: 6px 14px; font: 500 14px var(--sans); color: var(--body);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  .chip:hover { border-color: var(--acc); }
+  .chip[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: var(--bg); }
+  details.tags summary { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px;
+    font: 500 14px var(--sans); color: var(--body); background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    cursor: pointer; list-style: none; }
+  details.tags summary::-webkit-details-marker { display: none; }
+  details.tags[open] { flex: 1 1 100%; }
+  details.tags[open] summary { color: var(--ink); }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  section.day { margin-top: 44px; }
+  .day-head { padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .day-head h2 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.015em; color: var(--ink); }
+  .day-head h2 a { text-decoration: none; }
+  .eyebrow { margin: 2px 0 0; font: 500 12.5px var(--mono); letter-spacing: .03em; color: var(--mute); }
+  .label { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+
+  .news { margin: 0 0 28px; }
+  .news ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .news a.h { font-weight: 600; color: var(--ink); text-decoration: none; font-size: 16.5px; }
+  .news a.h[href] { text-decoration: underline; text-decoration-color: var(--line); }
+  .news a.h[href]::after { content: " \2197"; color: var(--mute); font-weight: 400; }
+  .news a.h[href]:hover { color: var(--acc); text-decoration-color: currentColor; }
+  .news p { margin: 2px 0 0; color: var(--body); }
+  .news .src { font: 500 12.5px var(--mono); color: var(--mute); }
+
+  article.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; margin: 0 0 20px; box-shadow: var(--shadow); }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .card-head h3 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3;
+    overflow-wrap: anywhere; color: var(--ink); }
+  .card-head h3 a { text-decoration: none; }
+  .stars { display: block; margin-top: 5px; font: 500 13px var(--mono); color: var(--mute); }
+  .pill { flex: none; font: 600 12.5px var(--sans); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+  .pill.go { background: var(--go-bg); color: var(--go); }
+  .pill.mid { background: var(--mid-bg); color: var(--mid); }
+  .pill.no { background: var(--no-bg); color: var(--no); }
+  .what { margin: 12px 0 0; color: var(--ink); }
+  .why { margin-top: 14px; }
+  .why .label { margin-bottom: 2px; }
+  .why p { margin: 0; }
+  .card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 18px;
+    padding-top: 14px; border-top: 1px solid var(--line2); font-size: 14px; }
+  button.install { min-height: 44px; padding: 10px 20px; font: 600 15px var(--sans); color: var(--bg);
+    background: var(--ink); border: 0; border-radius: 999px; cursor: pointer; }
+  button.install:hover { filter: brightness(1.15); }
+  .card-foot .tags-inline { flex: 1 1 200px; min-width: 0; color: var(--mute); font-size: 13.5px; }
+  .back { margin: 28px 0 0; }
+  .empty { color: var(--mute); padding: 32px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <h1><a href="#">AI Tool Radar</a></h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" id="lang-vi" aria-label="Tiếng Việt" lang="vi" aria-pressed="false">VI</button>
+    </div>
+  </div>
+  <p class="sub" id="sub"></p>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search tools and news" aria-label="Search tools and news">
+    <div class="filters">
+      <button type="button" class="chip" id="news-chip" aria-pressed="false">AI News only</button>
+      <details class="tags" id="tags-box">
+        <summary id="tags-sum">Tags</summary>
+        <div class="tag-list" id="tags" role="group" aria-label="Filter by tag"></div>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+</div>
+<script src="data/posts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
+  var NEWS_HOSTS = ["openai.com", "deepmind.google", "www.anthropic.com", "github.com", "docs.unity3d.com"];
+  var data = window.RADAR || {};
+  var days = Object.keys(data).sort().reverse();
+  var state = { q: "", tag: "", newsOnly: false };
+  var main = document.getElementById("main");
+  var lang = "en";
+  try { lang = localStorage.getItem("radar-lang") === "vi" ? "vi" : "en"; } catch (e) { lang = "en"; }
+  var COST_VI = { "5 min": "5 phút", "1 hr": "1 giờ", "big setup": "cài đặt lâu" };
+  var T = {
+    en: { sub: "AI news and new coding tools picked for your work, every weekday.", search: "Search tools and news",
+      newsOnly: "AI News only", tags: "Tags", tagFilter: "Filter by tag", news: "AI News", tools: "Tools",
+      why: "Why for you", install: "Install", copied: "Copied - paste in Hermes chat", try: "Try", tryTitle: "Time to try it",
+      unknown: "unknown", back: "\u2190 All posts", none: "Nothing matches these filters.", empty: "No posts yet.",
+      notFound: "Tool not found.",
+      meta: function (t, n, s) { return plural(t, "tool") + " \u00b7 " + plural(n, "news item") + " \u00b7 " + s + " scanned"; },
+      stars: function (s) { return s + " stars"; } },
+    vi: { sub: "Tin AI và công cụ lập trình mới, chọn riêng cho công việc của anh, mỗi ngày trong tuần.",
+      search: "Tìm công cụ và tin tức", newsOnly: "Chỉ tin AI", tags: "Tag", tagFilter: "Lọc theo tag", news: "Tin AI",
+      tools: "Công cụ", why: "Vì sao hợp với anh", install: "Chép lệnh cài", copied: "Đã chép - dán vào chat Hermes",
+      try: "Thử", tryTitle: "Thời gian dùng thử", unknown: "chưa rõ", back: "\u2190 Tất cả bài viết",
+      none: "Không có kết quả phù hợp.", empty: "Chưa có bài nào.", notFound: "Không tìm thấy công cụ.",
+      meta: function (t, n, s) { return t + " công cụ \u00b7 " + n + " tin \u00b7 đã quét " + s + " mục"; },
+      stars: function (s) { return s + " sao"; } }
+  };
+  function t(k) { return T[lang][k]; }
+  function tx(o, k) {
+    var v = lang === "vi" && o.vi && o.vi[k];
+    return typeof v === "string" && v ? [v, "vi"] : [o[k], "en"];
+  }
+  function textEl(tag, attrs, pair) { attrs.lang = pair[1]; return el(tag, attrs, [pair[0]]); }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+  function stars(n) { return t("stars")(n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n || 0)); }
+  function niceDate(d) {
+    var dt = new Date(d + "T00:00");
+    if (isNaN(dt)) return d;
+    return lang === "vi"
+      ? dt.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      : dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function safeLink(a, url, ok) {
+    if (ok) { a.href = url; a.rel = "noopener noreferrer"; a.target = "_blank"; }
+    return a;
+  }
+  function newsUrlOk(url) {
+    try { var u = new URL(url); return u.protocol === "https:" && NEWS_HOSTS.indexOf(u.hostname) >= 0; }
+    catch (e) { return false; }
+  }
+  function costPill(c) {
+    var s = String(c || ""), k = /min/i.test(s) ? "go" : /hr|hour/i.test(s) ? "mid" : "no";
+    var shown = lang === "vi" && COST_VI[s] ? COST_VI[s] : (s || t("unknown"));
+    return el("span", { "class": "pill " + k, title: t("tryTitle") }, [t("try") + ": " + shown]);
+  }
+  function copy(text, btn) {
+    function done() { btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("install"); }, 2500); }
+    function fallback() {
+      var t = el("textarea", {}, []); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } finally { t.remove(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  function newsItem(n) {
+    var a = safeLink(textEl("a", { "class": "h" }, tx(n, "headline")), n.url, newsUrlOk(n.url));
+    return el("li", {}, [a, textEl("p", {}, tx(n, "why")),
+      el("span", { "class": "src" }, [(n.source || "") + " \u00b7 " + (n.date || "")])]);
+  }
+  function card(p, date) {
+    var btn = el("button", { "class": "install", type: "button" }, [t("install")]);
+    btn.addEventListener("click", function () { copy("Install and try " + p.repo + " (" + p.url + ") for me", btn); });
+    var tags = (p.tags || []).slice(0, 4);
+    return el("article", { "class": "card" }, [
+      el("div", { "class": "card-head" }, [
+        el("div", {}, [el("h3", { lang: "en" }, [el("a", { href: "#tool/" + p.repo }, [p.repo])]),
+          el("span", { "class": "stars" }, [stars(p.stars)])]),
+        costPill(p.try_cost)]),
+      textEl("p", { "class": "what" }, tx(p, "what")),
+      el("div", { "class": "why" }, [el("p", { "class": "label" }, [t("why")]), textEl("p", {}, tx(p, "why"))]),
+      el("div", { "class": "card-foot" }, [btn,
+        safeLink(el("a", {}, ["GitHub"]), p.url, URL_RE.test(p.url)),
+        date ? el("a", { href: "#day/" + date }, [niceDate(date)]) : null,
+        tags.length ? el("span", { "class": "tags-inline", lang: "en" }, [tags.join(" \u00b7 ")]) : null])
+    ]);
+  }
+
+  function matchesNews(n) {
+    if (state.tag) return false;
+    var v = n.vi || {};
+    return !state.q || [n.headline, n.why, n.title, v.headline, v.why].join(" ").toLowerCase().indexOf(state.q) >= 0;
+  }
+  function matchesPick(p) {
+    if (state.newsOnly) return false;
+    if (state.tag && (p.tags || []).indexOf(state.tag) < 0) return false;
+    var v = p.vi || {};
+    return !state.q || [p.repo, p.what, p.why, v.what, v.why].join(" ").toLowerCase().indexOf(state.q) >= 0;
+  }
+
+  function renderFilters() {
+    document.documentElement.lang = lang;
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("lang-vi").setAttribute("aria-pressed", String(lang === "vi"));
+    document.getElementById("sub").textContent = t("sub");
+    var q = document.getElementById("q");
+    q.placeholder = t("search"); q.setAttribute("aria-label", t("search"));
+    document.getElementById("tags").setAttribute("aria-label", t("tagFilter"));
+    var chip = document.getElementById("news-chip");
+    chip.textContent = t("newsOnly");
+    chip.setAttribute("aria-pressed", String(state.newsOnly));
+    var all = {};
+    days.forEach(function (d) { (data[d].picks || []).forEach(function (p) { (p.tags || []).forEach(function (t) { all[t] = (all[t] || 0) + 1; }); }); });
+    var keys = Object.keys(all).sort(function (a, b) { return all[b] - all[a] || (a < b ? -1 : 1); });
+    document.getElementById("tags-sum").textContent = state.tag ? t("tags") + ": " + state.tag + " \u00d7" : t("tags") + " (" + keys.length + ")";
+    var box = document.getElementById("tags"); box.textContent = "";
+    keys.forEach(function (t) {
+      var b = el("button", { "class": "chip", type: "button", "aria-pressed": String(state.tag === t) }, [t + " " + all[t]]);
+      b.addEventListener("click", function () { state.tag = state.tag === t ? "" : t; if (state.tag) state.newsOnly = false; render(); });
+      box.appendChild(b);
+    });
+  }
+  function renderDays(list) {
+    var shown = 0;
+    list.forEach(function (d) {
+      var day = data[d], picks = (day.picks || []).filter(matchesPick), news = (day.news || []).filter(matchesNews);
+      if (!picks.length && !news.length) return;
+      shown += picks.length + news.length;
+      var meta = t("meta")((day.picks || []).length, (day.news || []).length, day.scanned || 0);
+      main.appendChild(el("section", { "class": "day" }, [
+        el("div", { "class": "day-head" }, [el("h2", {}, [el("a", { href: "#day/" + d }, [niceDate(d)])]),
+          el("p", { "class": "eyebrow" }, [meta])]),
+        news.length ? el("div", { "class": "news" }, [el("p", { "class": "label" }, [t("news")]),
+          el("ul", {}, news.map(newsItem))]) : null,
+        picks.length && news.length ? el("p", { "class": "label" }, [t("tools")]) : null
+      ].concat(picks.map(function (p) { return card(p); }))));
+    });
+    if (!shown) main.appendChild(el("p", { "class": "empty" }, [days.length ? t("none") : t("empty")]));
+  }
+  function renderTool(repo) {
+    var hits = [];
+    days.forEach(function (d) { (data[d].picks || []).forEach(function (p) { if (p.repo.toLowerCase() === repo.toLowerCase()) hits.push([p, d]); }); });
+    main.appendChild(el("p", { "class": "back" }, [el("a", { href: "#" }, [t("back")])]));
+    if (!hits.length) { main.appendChild(el("p", { "class": "empty" }, [t("notFound")])); return; }
+    hits.forEach(function (h) { main.appendChild(card(h[0], h[1])); });
+  }
+  function render() {
+    main.textContent = "";
+    renderFilters();
+    var h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ""; }
+    if (h.indexOf("tool/") === 0) renderTool(h.slice(5));
+    else if (h.indexOf("day/") === 0 && Object.prototype.hasOwnProperty.call(data, h.slice(4))) {
+      main.appendChild(el("p", { "class": "back" }, [el("a", { href: "#" }, [t("back")])]));
+      renderDays([h.slice(4)]);
+    } else renderDays(days);
+  }
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
+  document.getElementById("news-chip").addEventListener("click", function () {
+    state.newsOnly = !state.newsOnly; if (state.newsOnly) state.tag = ""; render(); });
+  ["en", "vi"].forEach(function (l) {
+    document.getElementById("lang-" + l).addEventListener("click", function () {
+      lang = l;
+      try { localStorage.setItem("radar-lang", l); } catch (e) { /* file:// storage may be blocked */ }
+      render();
+    });
+  });
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>
