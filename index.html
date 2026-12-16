@@ -10,7 +10,7 @@
     color-scheme: light dark;
     --canvas: #F7F8FC; --surface: #FFFFFF; --ink: #151B30; --body: #334155; --mute: #475569; --line: #DCE2ED;
     --news: #3730A3; --news-bg: #E0E7FF; --tool: #166534; --tool-bg: #DCFCE7;
-    --hr: #854D0E; --hr-bg: #FEF3C7; --oth: #374151; --oth-bg: #E5E7EB;
+    --hr: #854D0E; --hr-bg: #FEF3C7; --oth: #374151; --oth-bg: #E5E7EB; --ai: #006457; --ai-bg: #CCFBF1;
     --hero: #FFFFFF; --hero-bg: #3730A3;
     --shadow: 0 1px 2px rgba(21,27,48,.05);
     --hit: 32px;
@@ -29,7 +29,7 @@
     :root {
       --canvas: #0E1320; --surface: #171F30; --ink: #F6F8FF; --body: #D7DFEF; --mute: #B2BED3; --line: #344156;
       --news: #A5B4FC; --news-bg: #202957; --tool: #86EFAC; --tool-bg: #123723;
-      --hr: #FCD34D; --hr-bg: #422B09; --oth: #D1D5DB; --oth-bg: #293444;
+      --hr: #FCD34D; --hr-bg: #422B09; --oth: #D1D5DB; --oth-bg: #293444; --ai: #5EEAD4; --ai-bg: #083D39;
       --hero: #151638; --hero-bg: #B9C4FF; --shadow: 0 1px 2px rgba(0,0,0,.4);
     }
     .s-anthropic { --sf: #FDA4AF; --sb: #4C1023; }
@@ -72,12 +72,19 @@
     background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
   input[type=search]::placeholder { color: var(--mute); }
   .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+  #kind { display: contents; }  /* kind chips and the Tags button share one wrapping row */
   .chip, details.tags summary { min-height: var(--hit); min-width: 40px; padding: 0 10px; font: 600 13px var(--sans);
     color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   .chip:hover, details.tags summary:hover { border-color: var(--mute); }
   .chip[aria-pressed=true] { background: var(--news-bg); color: var(--news); border-color: var(--news); }
   .chip.t[aria-pressed=true], #tags .chip[aria-pressed=true] { background: var(--tool-bg); color: var(--tool); border-color: var(--tool); }
+  .p-ai { --pf: var(--ai); --pb: var(--ai-bg); } .p-game { --pf: var(--tool); --pb: var(--tool-bg); }
+  .p-create { --pf: var(--hr); --pb: var(--hr-bg); }
+  #kind .chip[class*=" p-"][aria-pressed=true] { background: var(--pb); color: var(--pf); border-color: var(--pf); }
+  .pill { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font: 700 11px/1.4 var(--sans);
+    background: var(--pb); color: var(--pf); vertical-align: 1px; }
+  .about { margin: 10px 0 0; font: 400 12px/1.45 var(--sans); color: var(--mute); }
   details.tags summary { list-style: none; }
   details.tags summary::-webkit-details-marker { display: none; }
   details.tags summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor;
@@ -167,8 +174,8 @@
     font: 600 13px var(--sans); border-radius: 6px; cursor: pointer; text-decoration: none; }
   .btn.gh { color: var(--ink); border: 1px solid var(--mute); background: none; }
   .btn.gh[href]:hover { color: var(--news); border-color: var(--news); }
-  .btn.install { color: var(--tool); background: var(--tool-bg); border: 1px solid transparent; }
-  .btn.install:hover { border-color: var(--tool); }
+  .btn.copy { color: var(--tool); background: var(--tool-bg); border: 1px solid transparent; }
+  .btn.copy:hover { border-color: var(--tool); }
   .day-link { color: var(--mute); font-size: 13px; }
   .tags-inline { flex: 1 1 100%; color: var(--mute); font-size: 12px; overflow-wrap: anywhere; }
 
@@ -239,7 +246,9 @@
     <div class="filters">
       <div class="filters" role="group" id="kind" aria-label="Content type">
         <button type="button" class="chip" data-kind="all" aria-pressed="true">All</button>
-        <button type="button" class="chip t" data-kind="tools" aria-pressed="false">Tools</button>
+        <button type="button" class="chip p-ai" data-kind="ai" aria-pressed="false">AI</button>
+        <button type="button" class="chip p-game" data-kind="game" aria-pressed="false">Game dev</button>
+        <button type="button" class="chip p-create" data-kind="create" aria-pressed="false">Creators</button>
         <button type="button" class="chip" data-kind="news" aria-pressed="false">News</button>
       </div>
       <details class="tags" id="tags-box">
@@ -252,6 +261,7 @@
     <h2 id="days-title">Browse by day</h2>
     <ol id="days-list"></ol>
   </nav>
+  <p class="about" id="about"></p>
 </header>
 <main id="main"></main>
 </div>
@@ -272,10 +282,12 @@
   try { lang = localStorage.getItem("radar-lang") === "vi" ? "vi" : "en"; } catch (e) { lang = "en"; }
   var COST_VI = { "5 min": "5 phút", "1 hr": "1 giờ", "big setup": "cài đặt lâu" };
   var T = {
-    en: { sub: "AI news and new coding tools picked for your work, every weekday.", search: "Search tools and news",
-      all: "All", tools: "Tools", news: "News", kindLabel: "Content type", langLabel: "Language",
-      tags: "Tags", tagFilter: "Filter by tag", why: "Why it matters to you", install: "Install",
-      copied: "Copied - paste in Hermes chat", try: "Try", unknown: "unknown", unknownSrc: "Unknown source",
+    en: { sub: "New AI tools for game developers and creators, picked every weekday.", search: "Search tools and news",
+      about: "Picked by AI from new GitHub projects and Hacker News, every weekday.",
+      all: "All", tools: "Tools", news: "News", ai: "AI", game: "Game dev", create: "Creators",
+      kindLabel: "Content type", langLabel: "Language",
+      tags: "Tags", tagFilter: "Filter by tag", why: "Who it helps", copyLink: "Copy link",
+      copied: "Copied", try: "Try", unknown: "unknown", unknownSrc: "Unknown source",
       back: "\u2190 All posts", none: "Nothing matches these filters.", clear: "Clear filters", empty: "No posts yet.",
       notFound: "Tool not found.", newsLabel: "AI News", latest: "Latest", browse: "Browse by day", more: "More", less: "Less",
       tools1: function (n) { return n + (n === 1 ? " tool" : " tools"); },
@@ -285,10 +297,12 @@
       },
       short: function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); },
       stars: function (s) { return s + " stars"; } },
-    vi: { sub: "Tin AI và công cụ lập trình mới, chọn riêng cho công việc của anh, mỗi ngày trong tuần.",
-      search: "Tìm công cụ và tin tức", all: "Tất cả", tools: "Công cụ", news: "Tin AI", kindLabel: "Loại nội dung",
-      langLabel: "Ngôn ngữ", tags: "Tag", tagFilter: "Lọc theo tag", why: "Vì sao đáng để anh thử",
-      install: "Chép lệnh cài", copied: "Đã chép - dán vào chat Hermes", try: "Thử", unknown: "chưa rõ", unknownSrc: "Chưa rõ nguồn",
+    vi: { sub: "Công cụ AI mới cho lập trình game và sáng tạo nội dung, chọn mỗi ngày trong tuần.",
+      about: "AI chọn từ các dự án GitHub mới và Hacker News, mỗi ngày trong tuần.",
+      search: "Tìm công cụ và tin tức", all: "Tất cả", tools: "Công cụ", news: "Tin AI",
+      ai: "AI", game: "Lập trình game", create: "Sáng tạo", kindLabel: "Loại nội dung",
+      langLabel: "Ngôn ngữ", tags: "Tag", tagFilter: "Lọc theo tag", why: "Dành cho ai",
+      copyLink: "Chép link", copied: "Đã chép", try: "Thử", unknown: "chưa rõ", unknownSrc: "Chưa rõ nguồn",
       back: "\u2190 Tất cả bài viết", none: "Không có kết quả phù hợp.", clear: "Xóa bộ lọc", empty: "Chưa có bài nào.",
       notFound: "Không tìm thấy công cụ.", newsLabel: "Tin AI", latest: "Mới nhất", browse: "Xem theo ngày",
       more: "Xem thêm", less: "Thu gọn",
@@ -349,7 +363,7 @@
     catch (e) { return false; }
   }
   function copy(text, btn) {
-    function done() { btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("install"); }, 2500); }
+    function done() { btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("copyLink"); }, 2500); }
     function fallback() {
       var ta = el("textarea", {}, []); ta.value = text; document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); done(); } finally { ta.remove(); }
@@ -390,13 +404,14 @@
   function card(p, date) {
     var s = String(p.try_cost || ""), k = /min/i.test(s) ? "go" : /hr|hour/i.test(s) ? "mid" : "no";
     var shown = lang === "vi" && COST_VI[s] ? COST_VI[s] : (s || t("unknown"));
-    var btn = el("button", { "class": "btn install", type: "button", "aria-live": "polite" }, [t("install")]);
-    btn.addEventListener("click", function () { copy("Install and try " + p.repo + " (" + p.url + ") for me", btn); });
+    var pl = pillarOf(p);
+    var btn = URL_RE.test(p.url) ? el("button", { "class": "btn copy", type: "button", "aria-live": "polite" }, [t("copyLink")]) : null;
+    if (btn) btn.addEventListener("click", function () { copy(p.url, btn); });
     var tags = (p.tags || []).slice(0, 4);
     return el("article", { "class": "card c-" + k }, [
       el("div", { "class": "card-head" }, [
         el("div", {}, [el("h3", { lang: "en" }, [el("a", { href: "#tool/" + p.repo }, [p.repo])]),
-          el("span", { "class": "stars" }, [stars(p.stars)])]),
+          el("span", { "class": "stars" }, [stars(p.stars), el("span", { "class": "pill p-" + pl }, [t(pl)])])]),
         el("span", { "class": "cost" }, [svg("", "0 0 16 16", "M8 4.5V8l2.5 1.5M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0z"), t("try") + ": " + shown])]),
       el("div", { "class": "card-body" }, [rich("p", { "class": "what" }, tx(p, "what")),
         el("p", { "class": "why-label" }, [t("why")]), rich("p", {}, tx(p, "why"))]),
@@ -407,13 +422,16 @@
     ]);
   }
 
+  function pillarOf(p) { return p.pillar === "game" || p.pillar === "create" ? p.pillar : "ai"; }
+  function isPillar(k) { return k === "ai" || k === "game" || k === "create"; }
   function matchesNews(n) {
-    if (state.kind === "tools" || state.tag) return false;
+    if (isPillar(state.kind) || state.tag) return false;
     var v = n.vi || {};
     return !state.q || [n.headline, n.why, n.title, n.source, v.headline, v.why].join(" ").toLowerCase().indexOf(state.q) >= 0;
   }
   function matchesPick(p) {
     if (state.kind === "news") return false;
+    if (isPillar(state.kind) && pillarOf(p) !== state.kind) return false;
     if (state.tag && (p.tags || []).indexOf(state.tag) < 0) return false;
     var v = p.vi || {};
     return !state.q || [p.repo, p.what, p.why, v.what, v.why].join(" ").toLowerCase().indexOf(state.q) >= 0;
@@ -430,6 +448,7 @@
     document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
     document.getElementById("lang-vi").setAttribute("aria-pressed", String(lang === "vi"));
     document.getElementById("sub").textContent = t("sub");
+    document.getElementById("about").textContent = t("about");
     var q = document.getElementById("q");
     q.placeholder = t("search"); q.setAttribute("aria-label", t("search"));
     document.getElementById("kind").setAttribute("aria-label", t("kindLabel"));
@@ -450,7 +469,7 @@
       var b = el("button", { "class": "chip", type: "button", lang: "en", "aria-pressed": String(state.tag === g) }, [g + " " + all[g]]);
       b.addEventListener("click", function () {
         state.tag = state.tag === g ? "" : g;
-        if (state.tag) state.kind = "tools";
+        if (state.tag && state.kind === "news") state.kind = "all";
         box.open = false;
         render();
         document.getElementById("tags-sum").focus();
@@ -578,7 +597,7 @@
   [].forEach.call(document.querySelectorAll("#kind .chip"), function (b) {
     b.addEventListener("click", function () {
       state.kind = b.getAttribute("data-kind");
-      if (state.kind !== "tools") state.tag = "";
+      if (state.kind === "news") state.tag = "";
       render();
     });
   });
